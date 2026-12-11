@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Варенье для Элейн Тодд</title>
+    <!-- Сказочные шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Marcellus&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold-glow: #ffd966;
+            --gold-bright: #fff2a8;
+            --gold-border: #d4a34b;
+
+            /* ========================================================
+               1. ВАША КАРТИНКА КУРСОРА-ЛОЖКИ:
+               Положите файл spoon.png (32x32 или 48x48 px с прозрачным фоном)
+               в папку с сайтом.
+               ======================================================== */
+            --cursor-spoon: url('spoon.png') 4 4, pointer;
+
+            /* Курсор для кнопок: сияющая звёздочка */
+            --cursor-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L19 12 L29 15 L19 18 L16 28 L13 18 L3 15 L13 12 Z' fill='%23ffffff' stroke='%23ffd700' stroke-width='1.5' filter='drop-shadow(0 0 6px %23ffaa00)'/%3E%3Ccircle cx='16' cy='15' r='2.5' fill='%23ffe680'/%3E%3C/svg%3E") 16 15, pointer;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0c0806;
+            font-family: 'Philosopher', serif;
+            color: #f7e6c4;
+            cursor: default;
+        }
+
+        .game-background {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.75) 100%), url('bg.png') center/cover no-repeat;
+            z-index: 1;
+        }
+
+        #particles-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 15px 16px 15px;
+        }
+
+        /* Кнопка музыки */
+        .audio-toggle-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(35, 20, 10, 0.85);
+            border: 2px solid var(--gold-border);
+            color: var(--gold-glow);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255, 217, 102, 0.35);
+            transition: all 0.3s;
+            z-index: 25;
+            cursor: var(--cursor-star);
+        }
+
+        .audio-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(255, 217, 102, 0.7);
+        }
+
+        /* Окошко для произвольного текста над банкой */
+        .header-custom-box {
+            background: rgba(28, 16, 8, 0.88);
+            border: 2px solid var(--gold-border);
+            outline: 1px solid rgba(255, 230, 140, 0.3);
+            outline-offset: -4px;
+            border-radius: 14px;
+            padding: 10px 24px;
+            max-width: 92%;
+            width: 500px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8), 0 0 20px rgba(212, 163, 75, 0.25);
+            backdrop-filter: blur(5px);
+            margin-top: 4px;
+        }
+
+        .header-custom-box h2 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(16px, 3.8vw, 22px);
+            color: var(--gold-bright);
+            text-shadow: 0 0 10px rgba(255, 220, 120, 0.6);
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .header-custom-box p {
+            font-size: clamp(13px, 3vw, 15px);
+            color: #d8c29d;
+            line-height: 1.35;
+        }
+
+        /* УВЕЛИЧЕННАЯ БАНКА */
+        .jar-stage {
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            max-height: 80vh;
+            cursor: var(--cursor-spoon);
+        }
+
+        .jar-wrapper {
+            position: relative;
+            height: 100%;
+            max-height: 680px;
+            aspect-ratio: 0.9 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: var(--cursor-spoon);
+        }
+
+        .jar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.92)) drop-shadow(0 0 45px rgba(255, 185, 75, 0.35));
+            pointer-events: none;
+        }
+
+                /* Подняли зону выше и сделали отступ от донышка банки */
+        .berries-pool {
+            position: absolute;
+            top: 41%;            /* Было 48% — подняли зону выше */
+            left: 23%;           /* Чуть сузили, чтобы не касались стенок */
+            width: 54%;
+            height: 38%;         /* Уменьшили высоту снизу, чтобы не вылезали за дно */
+            z-index: 4;
+            cursor: var(--cursor-spoon);
+        }
+
+        /* Увеличили размер ягод (примерно в 1.4 раза) */
+        .magic-berry {
+            position: absolute;
+            width: clamp(72px, 15vw, 100px);   /* Было 54px - 75px */
+            height: clamp(72px, 15vw, 100px);  /* Было 54px - 75px */
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85)) drop-shadow(0 0 14px rgba(255, 215, 120, 0.7));
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.25s;
+            animation: berryFloat 3.5s ease-in-out infinite alternate;
+            cursor: var(--cursor-spoon);
+        }
+
+        .magic-berry:hover, .magic-berry:active {
+            transform: scale(1.22) translateY(-6px) !important;
+            filter: drop-shadow(0 0 20px rgba(255, 245, 170, 0.95)) brightness(1.2);
+            z-index: 100 !important;
+        }
+
+        .magic-berry img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* ТЕМНАЯ НАДПИСЬ НА БИРКЕ С СИЯНИЕМ */
+        .tag-faculty-btn {
+            position: absolute;
+            top: 36%;
+            right: 8%;
+            width: 20%;
+            height: 25%;
+            transform: rotate(20deg);
+            z-index: 6;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: transparent !important;
+            border: none !important;
+            cursor: var(--cursor-star);
+        }
+
+        .tag-faculty-btn span {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(10px, 2.2vw, 13px);
+            font-weight: 900;
+            line-height: 1.15;
+            color: #261103;
+            letter-spacing: 0.8px;
+            text-shadow: 
+                0 0 8px #ffe682,
+                0 0 16px #ffbe26,
+                0 0 25px #ff9400,
+                0 0 35px #ff7700;
+            animation: radiantDarkPulse 2s infinite alternate ease-in-out;
+        }
+
+        .controls-area {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            z-index: 5;
+            min-height: 50px;
+        }
+
+        .magic-btn {
+            background: linear-gradient(180deg, #442612 0%, #1e1008 100%);
+            border: 2px solid #d4a34b;
+            color: #ffe8ab;
+            font-family: 'Marcellus', serif;
+            font-size: clamp(14px, 3.5vw, 17px);
+            padding: 12px 28px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6), 0 0 14px rgba(212, 163, 75, 0.4);
+            text-shadow: 0 0 8px rgba(255, 230, 164, 0.6);
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: var(--cursor-star);
+        }
+
+        .magic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(0,0,0,0.8), 0 0 25px rgba(255, 215, 110, 0.8);
+            border-color: #ffe285;
+            color: #fff;
+        }
+
+        /* ОБЕРТКА ДИАЛОГОВЫХ ОКОН */
+        .dialog-outer-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 660px;
+            z-index: 101;
+        }
+
+        /* Вынесенные заголовки НАД плашками */
+        .external-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(20px, 4.8vw, 30px);
+            color: #ffe18b;
+            text-shadow: 0 0 15px rgba(255, 215, 100, 0.8), 0 0 30px rgba(255, 170, 0, 0.6);
+            margin-bottom: 14px;
+            text-align: center;
+            letter-spacing: 2px;
+            animation: gentleFloat 3s ease-in-out infinite alternate;
+        }
+
+        /* СТАРТОВЫЙ ЭКРАН */
+        .intro-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 5, 3, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .intro-backdrop.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-card {
+            width: 100%;
+            background: url('card_bg.png') center/100% 100% no-repeat;
+            padding: 68px 52px 42px 52px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 30px rgba(212, 163, 75, 0.35);
+            animation: cardAppear 0.4s ease-out;
+            cursor: default;
+        }
+
+        .intro-desc {
+            font-size: clamp(14px, 3.4vw, 16.5px);
+            line-height: 1.55;
+            color: #faebd0;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .berry-legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            background: rgba(22, 13, 8, 0.65);
+            border: 1px solid rgba(212, 163, 75, 0.4);
+            border-radius: 12px;
+            padding: 12px 18px;
+        }
+
+        .berry-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(13px, 3.2vw, 15px);
+        }
+
+        .berry-legend-item img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 6px rgba(255, 215, 100, 0.6));
+        }
+
+        .berry-legend-item strong {
+            color: #ffe699;
+        }
+
+        .big-start-btn {
+            margin-top: 18px;
+            font-size: clamp(16px, 4vw, 20px);
+            padding: 13px 44px;
+            border-radius: 35px;
+            border: 2px solid #ffd875;
+            background: linear-gradient(180deg, #573319 0%, #29150a 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8), 0 0 18px rgba(255, 205, 80, 0.45);
+            cursor: var(--cursor-star);
+        }
+
+        .big-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 26px rgba(0,0,0,0.9), 0 0 30px rgba(255, 225, 120, 0.8);
+            border-color: #fff1a8;
+        }
+
+        /* МОДАЛЬНЫЕ ОКНА */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 4, 2, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: default;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .plaque-card {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            max-height: 85vh;
+            background: url('card_bg.png') center/100% 100% no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 35px 45px 25px 45px;
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.95)) drop-shadow(0 0 20px rgba(200, 150, 60, 0.3));
+            animation: cardAppear 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: default;
+        }
+
+        .all-wishes-card {
+            max-width: 680px;
+            height: 490px;
+            padding: 58px 48px 26px 48px;
+        }
+
+        .plaque-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .plaque-berry-icon {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 12px rgba(255, 215, 100, 0.7));
+            margin-top: -6px;
+        }
+
+        .plaque-berry-title {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(16px, 3.8vw, 21px);
+            color: #ffd885;
+            text-shadow: 0 0 8px rgba(255, 216, 133, 0.5);
+        }
+
+        .plaque-sender {
+            font-size: clamp(13px, 3.2vw, 15px);
+            color: #ffc86b;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .plaque-body {
+            flex-grow: 1;
+            width: 100%;
+            overflow-y: auto;
+            text-align: center;
+            font-size: clamp(15px, 3.8vw, 18px);
+            line-height: 1.55;
+            color: #f7e2bc;
+            padding: 6px 12px;
+            margin-bottom: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: #a77c3e rgba(40, 25, 15, 0.5);
+        }
+
+        .plaque-body::-webkit-scrollbar { width: 6px; }
+        .plaque-body::-webkit-scrollbar-thumb { background: #a77c3e; border-radius: 4px; }
+
+        .close-card-btn {
+            background: transparent;
+            border: 1px solid #946f38;
+            color: #ddbf85;
+            font-family: 'Marcellus', serif;
+            font-size: 14px;
+            padding: 6px 26px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            cursor: var(--cursor-star);
+        }
+
+        .close-card-btn:hover {
+            background: rgba(160, 115, 55, 0.25);
+            color: #fff;
+            border-color: #ffdf79;
+        }
+
+        .all-wishes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 4px 8px 6px 4px;
+        }
+
+        .wish-item-box {
+            background: rgba(22, 13, 8, 0.72);
+            border: 1px solid rgba(175, 130, 65, 0.45);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: left;
+        }
+
+        .wish-item-box .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .wish-item-box h4 {
+            color: #ffd97d;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wish-item-box .sender-tag {
+            color: #fca858;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .wish-item-box p {
+            font-size: 14px;
+            color: #ecd7ba;
+            line-height: 1.4;
+        }
+
+        @keyframes gentleFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+
+        @keyframes berryFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        @keyframes cardAppear {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes radiantDarkPulse {
+            0% {
+                transform: scale(0.96);
+                text-shadow: 0 0 8px #ffe682, 0 0 16px #ffbe26, 0 0 25px #ff9400;
+            }
+            100% {
+                transform: scale(1.08);
+                text-shadow: 0 0 12px #fff6b8, 0 0 24px #ffd043, 0 0 35px #ff7700, 0 0 45px #ff3b00;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .intro-card {
+                padding: 50px 20px 24px 20px;
+            }
+            .plaque-card {
+                padding: 28px 20px 20px 20px;
+                height: 440px;
+            }
+            .all-wishes-card {
+                padding: 46px 20px 20px 20px;
+                height: 480px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 2. ВАША ФОНОВАЯ МУЗЫКА -->
+    <audio id="customBackgroundAudio" src="music.mp3" loop preload="auto"></audio>
+
+    <!-- 3. ВАШ ЗВУК НАЖАТИЯ НА ЯГОДЫ -->
+    <audio id="customBerryAudio" src="berry_sound.mp3" preload="auto"></audio>
+
+    <div class="game-background"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <button class="audio-toggle-btn" id="audioToggle" title="Включить/выключить музыку">🎵</button>
+
+    <!-- 1. СТАРТОВЫЙ ЭКРАН -->
+    <div class="intro-backdrop" id="introBackdrop">
+        <div class="dialog-outer-wrapper">
+            <h1 class="external-title">Гномье варенье для Элейн Тодд</h1>
+            
+            <div class="intro-card">
+                <p class="intro-desc">
+                    Милая и солнечная Элейн, с Днём Рождения! Мы вместе с гномами решили порадовать тебя их любимым сладким лакомством. Специально для тебя гномы подобрали особые ягодки, которыми они больше ни с кем не поделятся: 
+                </p>
+
+                <div class="berry-legend-list">
+                    <div class="berry-legend-item">
+                        <img src="berry_code.png" alt="Кодиника">
+                        <div><strong>Кодиника:</strong> щепотка чистого кода, лёгких решений и безупречной логики.</div>
+                    </div>
+                    <div class="berry-legend-item">
+                        <img src="berry_heart.png" alt="Уютника">
+                        <div><strong>Уютника:</strong> искренняя поддержка, душевное тепло и любовь друзей.</div>
+                    </div>
+                    <div class="berry-legend-item">
+                        <img src="berry_sun.png" alt="Солнечник">
+                        <div><strong>Солнечник:</strong> неиссякаемое вдохновение, радость каждого дня и свет побед.</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="magic-btn big-start-btn" id="startBtn">✧ Открыть баночку ✧</button>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ЭКРАН -->
+    <div class="main-container">
+
+        <header class="header-custom-box">
+            <h2>Гномье варенье из кладовой Пуффендуя</h2>
+            <p>Зачерпывай спелые ягоды волшебной ложечкой и читай согревающие напутствия!</p>
+        </header>
+
+        <div class="jar-stage">
+            <div class="jar-wrapper">
+                <img src="jar.png" alt="Волшебная банка" class="jar-img">
+                <div class="berries-pool" id="berriesPool"></div>
+
+                <div class="tag-faculty-btn" id="tagFacultyBtn" title="Нажмите, чтобы прочитать!">
+                    <span>ПОСЛАНИЕ ОТ ГНОМОВ</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="controls-area" id="controlsArea">
+            <button class="magic-btn" id="reopenBtn" style="display: none;">↺ Открыть ещё банку</button>
+            <button class="magic-btn" id="viewAllBtn" style="display: none;">📜 Читать все пожелания</button>
+        </footer>
+
+    </div>
+
+    <!-- Модалка: Одно пожелание -->
+    <div class="modal-overlay" id="wishModal">
+        <div class="dialog-outer-wrapper">
+            <div class="plaque-card">
+                <div class="plaque-header">
+                    <img src="" alt="Ягода" class="plaque-berry-icon" id="modalBerryIcon">
+                    <div class="plaque-berry-title" id="modalBerryTitle">Название ягоды</div>
+                    <div class="plaque-sender" id="modalBerrySender">— Отправитель</div>
+                </div>
+                <div class="plaque-body" id="modalBerryText">
+                    Текст поздравления...
+                </div>
+                <button class="close-card-btn" id="modalCloseBtn">Попробовать ещё ложечку</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Поздравление от Факультета -->
+    <div class="modal-overlay" id="facultyModal">
+        <div class="dialog-outer-wrapper">
+            <div class="plaque-card">
+                <div class="plaque-header">
+                    <div style="font-size: 32px; filter: drop-shadow(0 0 10px gold);">🏛️✨</div>
+                    <div class="plaque-berry-title" style="color: #ffe699;">От Всего Факультета!</div>
+                </div>
+                <div class="plaque-body" id="facultyModalText">
+                    Дорогая Элейн! Весь гномий состав вместе с обитателями Пуффендуя поздравляет тебя с Днём Варенья. Мы желаем тебе никогда не терять свой колпачок, чтобы варенье всегда было сладким, и пусть любые неприятности кажутся увлекательным приключением! В честь такого праздника мы дарим тебе 100 волшебных бобов. 
+                </div>
+                <button class="close-card-btn" id="facultyModalCloseBtn">Принять</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Все собранные пожелания -->
+    <div class="modal-overlay" id="allWishesModal">
+        <div class="dialog-outer-wrapper" style="max-width: 680px;">
+            <h2 class="external-title">Все Собранные Пожелания</h2>
+            <div class="plaque-card all-wishes-card">
+                <div class="plaque-body">
+                    <div class="all-wishes-list" id="allWishesContainer"></div>
+                </div>
+                <button class="close-card-btn" id="allWishesCloseBtn">Закрыть свиток</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MY_MUSIC_FILE = 'music.mp3';
+        const MY_BERRY_SOUND_FILE = 'berry_sound.mp3';
+
+        const BERRY_TYPES = [
+            { id: 'code', name: 'Кодиника', file: 'berry_code.png' },
+            { id: 'heart', name: 'Уютника', file: 'berry_heart.png' },
+            { id: 'sun', name: 'Солнечник', file: 'berry_sun.png' }
+        ];
+
+        const CONGRATULATIONS = [
+            {
+                author: "Энни Мур",
+                text: "Дорогая Элейн!От всего сердца поздравляю тебя днём рождения! 🎉 Ты - необыкновенная волшебница с редким и ценным волшебством. Ты создаёшь целые миры — замки с прекрасными галереями и загадочными комнатами, где каждый уголок манит заглянуть чуть дальше, чуть глубже. И все это наполнено таким уютом! В твоих чудесных руках рождается магия, которая дарит другим возможность испытать радость волшебства. Пусть вдохновение никогда не покидает тебя, пусть все твои замки будут нерушимы. Пусть впереди будет ещё больше волшебных идей, сил на их воплощение и радости от каждого созданного уголка. От всей души желаю, чтобы и в твоём собственном мире всё было уютно, счастливо и наполнено светом. Пусть сбываются все самые заветные мечты.<br>С днем рождения, теплая и милая пуффочка! С любовью и восхищением! 💖✨"
+            },
+            {
+                author: "Грэйс Грейлэнд",
+                text: "Дорогая Элейн, поздравляю тебя с Днём Рождения, наша фея! Я очень рада, что ты с нами, что стала светлой частичкой нашего семейства и делаешь наши норки красивыми и удобными! Пусть у тебя всегда будет время на волшебство, и все мечты и желания сбываются) Не останавливайся в своём новом навыке, у тебя здорово получается. Пусть каждая следующая глава твоей жизни будет ещё ярче и радостнее предыдущей ♥"
+            },
+            {
+                author: "Лина Скотт",
+                text: "Дорогая Эли, я поздравляю тебя с днём рождения 💜 Я не верю, что мы с тобой знакомы уже целый год, виделись в реальной жизни и хочу сказать, что ты прекрасный человек! Я очень люблю твой оптимизм, твое видение мира и просто тебя! С днём рождения, моя хорошая 💜"
+            },
+            {
+                author: "Уильям Джефферсон",
+                text: "Элейн, поздравляю с днем рождения! Пусть все пути будут открыты, горы покоряются, а моря будут по колено. Желаю открывать новые горизонты) Всех благ!"
+            },
+            {
+                author: "маккензи зиглер ",
+                text: "Элейн, поздравляю с днём рождения! желаю тебе много радости, крутых эмоций и классных людей рядом. пусть этот год принесёт только хорошее!"
+            },
+            {
+                author: "Венди Гренуй",
+                text: "Дорогая Эли, поздравляю тебя с днём рождения! Я, как впервые увидела тебя рыженьким жизнерадостным огонёчком энергии, так до сих пор и вижу. И это совершенно нормально, что ты порой устаёшь. особенно учитывая СКОЛЬКО всего ты делаешь. Спасибо за уютные норки, за потрясающие колдофото и просто за то, что ты есть! Желаю тебе много сил и свободного времени, чтобы спокойно воплощать все свои идеи и задумки и, самое главное, чтобы успевать хорошенько отдохнуть! Потому что отдых - это амое главное. И вообще, зима, нам бы всем в спячку давно, а ты до сих пор трудишься! В общем, ещё раз с днём рождения и пусть этот день, этот и долгие последующие годы будут интересными и поднимающими настроение!"
+            },
+            {
+                author: "Evylin McFie",
+                text: "Элейн, с днем Рождения! Солнечная, яркая, талантливая и очень трудолюбивая волшебница! Желаю тебе вдохновения, интересных приключений, ярких, но позитивных эмоций, больше улыбок и волшебства даже в самых мелочах! С праздником!"
+            },
+            {
+                author: "Alejandro del Fuego",
+                text: "С днем рождения!!! Да-да прям сразу так. Но какое поздравление без пожеланий, не правда ли? Поэтому хочу пожелать тебе всего самого наилучшего, добра, счастливых и весёлых воспоминаний, удачи и так далее. На самом деле пожелать можно многого, но это не самое главное, главное то, что возле тебя есть те люди, что помнят про твоё день рождение, поддержат тебя, разделят вместе горе и радость. Ещё раз с днем рождения!"
+            },
+            {
+                author: "Marin Seafour",
+                text: "Светить всегда, светить везде - до дней последних донца, светить для всех и дать огня - вот лозунг Тодда, барсука и Солнца!"
+            },
+            {
+                author: "Naniel Esper",
+                text: "Чудесная, активная волшебница, наша неподражаемая и неутомимая технофея, с днем рождения тебя! Пусть всё дается легко, новые заклинания изучаются по мановению палочки и азарт никогда не угасает! 🎂"
+            }
+        ];
+
+        class MagicJamAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.musicTimer = null;
+                this.bgAudio = document.getElementById('customBackgroundAudio');
+                this.berryAudio = document.getElementById('customBerryAudio');
+
+                if (MY_MUSIC_FILE) this.bgAudio.src = MY_MUSIC_FILE;
+                if (MY_BERRY_SOUND_FILE) this.berryAudio.src = MY_BERRY_SOUND_FILE;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            }
+
+            toggleMusic() {
+                this.init();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                this.isPlaying = !this.isPlaying;
+
+                if (this.bgAudio && MY_MUSIC_FILE) {
+                    if (this.isPlaying) {
+                        this.bgAudio.play().catch(() => this.playAmbientHarp());
+                    } else {
+                        this.bgAudio.pause();
+                        clearTimeout(this.musicTimer);
+                    }
+                } else {
+                    if (this.isPlaying) this.playAmbientHarp();
+                    else clearTimeout(this.musicTimer);
+                }
+
+                return this.isPlaying;
+            }
+
+            playBerrySound() {
+                if (this.berryAudio && MY_BERRY_SOUND_FILE) {
+                    this.berryAudio.currentTime = 0;
+                    this.berryAudio.play().catch(() => {
+                        this.playSyntheticJamScoop();
+                    });
+                } else {
+                    this.playSyntheticJamScoop();
+                }
+            }
+
+            playSyntheticJamScoop() {
+                this.init();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.exponentialRampToValueAtTime(260, now + 0.06);
+                osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            }
+
+            playJarOpen() {
+                this.init();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(580, now + 0.13);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.13);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+
+            playAmbientHarp() {
+                if (!this.isPlaying) return;
+                const scale = [261.63, 329.63, 392.00, 440.00, 523.25, 659.25];
+                const freq = scale[Math.floor(Math.random() * scale.length)];
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.04, now + 0.35);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 3.3);
+
+                this.musicTimer = setTimeout(() => this.playAmbientHarp(), 2000 + Math.random() * 1000);
+            }
+        }
+
+        const audio = new MagicJamAudioEngine();
+
+        /* ================= СВЕТЛЯЧКИ ================= */
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class FairyDust {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.3 + 1;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6 - 0.15;
+                this.alpha = Math.random() * 0.7 + 0.3;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 230, 140, ${this.alpha})`;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#ffd700';
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        for (let i = 0; i < 40; i++) particles.push(new FairyDust());
+
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        /* ================= ГЕЙМПЛЕЙ ================= */
+        const STORAGE_KEY = 'faculty_jam_saved_state_v7';
+        let gameDeck = [];
+        let openedCount = 0;
+
+        const berriesPool = document.getElementById('berriesPool');
+        const introBackdrop = document.getElementById('introBackdrop');
+        const startBtn = document.getElementById('startBtn');
+        const reopenBtn = document.getElementById('reopenBtn');
+        const viewAllBtn = document.getElementById('viewAllBtn');
+        const tagFacultyBtn = document.getElementById('tagFacultyBtn');
+        const audioToggleBtn = document.getElementById('audioToggle');
+
+        const wishModal = document.getElementById('wishModal');
+        const modalBerryIcon = document.getElementById('modalBerryIcon');
+        const modalBerryTitle = document.getElementById('modalBerryTitle');
+        const modalBerrySender = document.getElementById('modalBerrySender');
+        const modalBerryText = document.getElementById('modalBerryText');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        const facultyModal = document.getElementById('facultyModal');
+        const facultyModalCloseBtn = document.getElementById('facultyModalCloseBtn');
+
+        const allWishesModal = document.getElementById('allWishesModal');
+        const allWishesContainer = document.getElementById('allWishesContainer');
+        const allWishesCloseBtn = document.getElementById('allWishesCloseBtn');
+
+        audioToggleBtn.addEventListener('click', () => {
+            const isPlaying = audio.toggleMusic();
+            audioToggleBtn.textContent = isPlaying ? '🔔' : '🎵';
+            audioToggleBtn.style.borderColor = isPlaying ? '#ffe87d' : '#d4a34b';
+        });
+
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function prepareDeck() {
+            const shuffled = shuffle(CONGRATULATIONS);
+            gameDeck = shuffled.map((item, idx) => {
+                const randomBerry = BERRY_TYPES[Math.floor(Math.random() * BERRY_TYPES.length)];
+                return {
+                    id: idx,
+                    sender: item.author,
+                    text: item.text,
+                    berry: randomBerry,
+                    opened: false
+                };
+            });
+            openedCount = 0;
+        }
+
+        function renderBerries() {
+            berriesPool.innerHTML = '';
+            const total = gameDeck.length;
+
+            gameDeck.forEach((item, index) => {
+                const berryEl = document.createElement('div');
+                berryEl.className = 'magic-berry';
+                berryEl.id = `berry-${item.id}`;
+
+                const jitterX = (Math.random() - 0.5) * 20;
+                const jitterY = (Math.random() - 0.5) * 14;
+                const rotateDeg = (Math.random() - 0.5) * 26;
+
+                const posX = Math.min(60, Math.max(0, ((index % 3) * 28) + 2 + jitterX));
+const posY = Math.min(52, Math.max(2, (Math.floor(index / 3) * 24) + 4 + jitterY));
+
+                berryEl.style.left = `${posX}%`;
+                berryEl.style.top = `${posY}%`;
+                berryEl.style.zIndex = index + 1;
+                berryEl.style.transform = `rotate(${rotateDeg}deg)`;
+                berryEl.style.animationDelay = `${(index * 0.2)}s`;
+
+                const img = document.createElement('img');
+                img.src = item.berry.file;
+                img.alt = item.berry.name;
+                berryEl.appendChild(img);
+
+                berryEl.addEventListener('click', () => {
+                    audio.playBerrySound();
+                    openWishCard(item, berryEl);
+                });
+
+                berriesPool.appendChild(berryEl);
+            });
+        }
+
+        function openWishCard(item, berryEl) {
+            modalBerryIcon.src = item.berry.file;
+            modalBerryTitle.textContent = item.berry.name;
+            modalBerrySender.textContent = `— От: ${item.sender}`;
+            modalBerryText.textContent = item.text;
+            wishModal.classList.add('active');
+
+            if (!item.opened) {
+                item.opened = true;
+                openedCount++;
+                berryEl.style.transition = 'all 0.4s ease';
+                berryEl.style.transform = 'scale(1.3) translateY(-15px)';
+                berryEl.style.opacity = '0';
+                setTimeout(() => { berryEl.style.display = 'none'; }, 400);
+
+                if (openedCount === gameDeck.length) {
+                    setTimeout(() => {
+                        tagFacultyBtn.style.display = 'flex';
+                    }, 500);
+                }
+            }
+        }
+
+        modalCloseBtn.addEventListener('click', () => wishModal.classList.remove('active'));
+
+        // КЛИК ПО БИРКЕ: Без звука
+        tagFacultyBtn.addEventListener('click', () => {
+            facultyModal.classList.add('active');
+        });
+
+        facultyModalCloseBtn.addEventListener('click', () => {
+            facultyModal.classList.remove('active');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed: true, deck: gameDeck }));
+            showEndControls();
+            openAllWishesModal();
+        });
+
+        function showEndControls() {
+            reopenBtn.style.display = 'flex';
+            viewAllBtn.style.display = 'flex';
+            tagFacultyBtn.style.display = 'flex';
+        }
+
+        function openAllWishesModal() {
+            allWishesContainer.innerHTML = '';
+            gameDeck.forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'wish-item-box';
+                box.innerHTML = `
+                    <div class="top-row">
+                        <h4><img src="${item.berry.file}" style="width:22px;height:22px;vertical-align:middle;"> ${item.berry.name}</h4>
+                        <span class="sender-tag">— ${item.sender}</span>
+                    </div>
+                    <p>${item.text}</p>
+                `;
+                allWishesContainer.appendChild(box);
+            });
+            allWishesModal.classList.add('active');
+        }
+
+        viewAllBtn.addEventListener('click', openAllWishesModal);
+        allWishesCloseBtn.addEventListener('click', () => allWishesModal.classList.remove('active'));
+
+        startBtn.addEventListener('click', () => {
+            audio.playJarOpen();
+            introBackdrop.classList.add('hidden');
+        });
+
+        reopenBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            audio.playJarOpen();
+            tagFacultyBtn.style.display = 'none';
+            reopenBtn.style.display = 'none';
+            viewAllBtn.style.display = 'none';
+            prepareDeck();
+            renderBerries();
+        });
+
+        [wishModal, facultyModal, allWishesModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        });
+
+        function checkSavedState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.completed) {
+                        gameDeck = parsed.deck || [];
+                        introBackdrop.classList.add('hidden');
+                        showEndControls();
+                        return true;
+                    }
+                } catch(e) {
+                    console.error(e);
+                }
+            }
+            return false;
+        }
+
+        if (!checkSavedState()) {
+            prepareDeck();
+            renderBerries();
+        }
+    </script>
+</body>
+</html>
